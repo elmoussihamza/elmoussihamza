@@ -2,7 +2,7 @@
 
 **Machine Learning Engineer · AI Engineer** — Computer Vision · Medical Imaging · LLM & RAG · MLOps
 
-📍 Villeneuve-d'Ascq, France · 🎓 MSc Signal & Image Processing (Centrale Marseille) · MSc Automation & Electrical Systems (Centrale Lille)
+📍 59650 Villeneuve-d'Ascq, France · 🎓 MSc Signal & Image Processing (Centrale Marseille) · MSc Automation & Electrical Systems (Centrale Lille)
 
 I build AI systems end to end: from raw signals and images to deployed models. My background goes from industrial automation to biomedical imaging research, so I like turning complex data into reliable, production-ready pipelines.
 
