@@ -31,7 +31,7 @@ export const EXPLICIT_PATTERNS = [
   { id: 'en_tant_qu_independant', re: new RegExp(`\\b(?:en\\s+tant\\s+qu['’]\\s*|comme\\s+|profils?\\s+|candidats?\\s+|consultants?\\s+|formateurs?\\s+|formatrices?\\s+|prestataires?\\s+|agents?\\s+commerciaux\\s+|agents?\\s+commercia(?:l|le)\\s+|commerciaux\\s+|commercia(?:l|le)\\s+|conseill${E}re?s?\\s+|coachs?\\s+|th${E}rapeutes?\\s+|traducteurs?\\s+|traductrices?\\s+|livreurs?\\s+|coursiers?\\s+|chauffeurs?\\s+|artisans?\\s+|vendeur(?:se)?s?\\s+|n${E}gociat(?:eur|rice)s?\\s+|mandataires?\\s+)ind${E}pendante?s?\\b`, 'giu'), label: 'Profil indépendant recherché' },
   { id: 'independant_accepte', re: new RegExp(`\\bind${E}pendante?s?\\s+(?:accept${E}e?s?|bienvenue?s?|possible|${A}\\s+temps|uniquement|exclusivement)\\b`, 'giu'), label: 'Indépendants acceptés' },
   { id: 'prestataire_independant', re: new RegExp(`\\bprestataires?\\s+(?:externes?|ind${E}pendante?s?|de\\s+services?\\s+ind${E}pendante?s?)\\b`, 'giu'), label: 'Prestataire externe / indépendant' },
-  { id: 'siret', re: /\b(?:n°|num[ée]ro|numero)?\s*(?:de\s+)?siret\b|\bsiren\b/giu, label: 'Numéro SIRET / SIREN demandé' },
+  { id: 'siret', re: /\b(?:(?:avoir|disposer\s+d['’]\s*|poss[ée]der|[êe]tre\s+titulaire\s+d['’]\s*|munie?s?\s+d['’]\s*|fournir|indiquer|communiquer|obtenir|cr[ée]er)\s*(?:un\s+|une\s+|le\s+|votre\s+|d['’]\s*un\s+)?(?:n°|num[ée]ro)?\s*(?:de\s+)?(?:siret|siren)\b|\b(?:siret|siren)\s+(?:obligatoire|requis|exig[ée]|indispensable|n[ée]cessaire|demand[ée]|valide|actif|en\s+cours)\b|\b(?:n°|num[ée]ro)\s+(?:de\s+)?(?:siret|siren)\s+(?:obligatoire|requis|exig[ée]|indispensable|n[ée]cessaire|demand[ée]))/giu, label: 'Numéro SIRET demandé au candidat' },
   { id: 'liberal', re: new RegExp(`\\b(?:profession|exercice|activit${E}|statut|collaborat(?:eur|rice|ion)|cabinet|installation)\\s+lib${E}rale?s?\\b|\\ben\\s+lib${E}ral\\b|\\blib${E}ral(?:e|es|aux)?\\s+(?:install${E}|exclusif|${A}\\s+temps)`, 'giu'), label: 'Exercice libéral' },
   { id: 'retrocession', re: new RegExp(`\\br${E}trocession`, 'giu'), label: 'Rétrocession d’honoraires (exercice libéral)' },
   { id: 'facturation_presta', re: /\b(?:vous\s+factur(?:ez|erez)|sur\s+facture|paiement\s+sur\s+facture|factur(?:ation|er)\s+(?:vos|de\s+vos|ses)\s+(?:prestations|heures|missions|interventions|journ[ée]es))\b/giu, label: 'Rémunération sur facture' },
@@ -91,6 +91,9 @@ for (const group of [EXPLICIT_PATTERNS, WEAK_PATTERNS, CONTRACT_PATTERNS, EXCLUS
     p.re = new RegExp(p.re.source.replaceAll('\\b', UNICODE_BOUNDARY), flags);
   }
 }
+
+const OPTIONAL_BEFORE_RE = /(?:possibilit[ée]s?\s+d['’]?\s*(?:[ée]volution\s+(?:vers|en)\s+)?(?:un\s+)?|pouvant\s+d[ée]boucher\s+sur\s+(?:un\s+)?|[ée]volution\s+(?:vers|en)\s+(?:un\s+)?|puis\s+(?:un\s+)?|à\s+terme\s+(?:un\s+)?|potential(?:ly)?\s+(?:leading\s+to\s+)?(?:a\s+)?|possibility\s+of\s+(?:a\s+)?|could\s+(?:lead|convert)\s+(?:to|into)\s+(?:a\s+)?|then\s+(?:discussion\s+of\s+)?|→\s*|->\s*|conversion\s+(?:to|en|vers)\s+(?:a\s+|un\s+)?|pr[ée]-?embauche\s+(?:en\s+)?)$/iu;
+const OPTIONAL_AFTER_RE = /^\s*(?:possible|envisageable|envisag[ée]e?|n[ée]gociable|negotiable|possible\s+à\s+terme|à\s+terme|ult[ée]rieurement|later|possible\s+later|after\s+(?:the\s+)?(?:trial|initial)|apr[èe]s\s+(?:la\s+)?(?:p[ée]riode|mission))/iu;
 
 /** Petits mots qui indiquent une ALTERNATIVE (« CDI ou freelance », « CDI/indépendant »). */
 const ALTERNATIVE_RE = /^[\s,;:()\-–—]*(?:ou|or|\/|et\/ou|voire|possible\s+en|possibilit[ée]\s+de|ou\s+bien|ainsi\s+que|accept[ée]s?)[\s,;:()\-–—]*$/iu;
@@ -160,6 +163,15 @@ export function classifyWithRules(offer) {
   // Une même zone de texte ne compte qu'une fois : « prestataire indépendant »
   // est un signal explicite, pas aussi un signal faible « prestataire ».
   // Idem : « pas de freelance » est une exclusion, pas un signal « freelance ».
+  // Un contrat salarié présenté comme une simple évolution possible (« possibilité de CDI à terme »,
+  // « freelance → permanent role negotiable ») n'est pas une exigence : on l'ignore pour la décision.
+  for (const h of hits) {
+    if (h.kind !== 'contract') continue;
+    const before = text.slice(Math.max(0, h.index - 45), h.index);
+    const after = text.slice(h.index + h.length, h.index + h.length + 35);
+    if (OPTIONAL_BEFORE_RE.test(before) || OPTIONAL_AFTER_RE.test(after)) h.kind = 'optional';
+  }
+
   const strong = hits.filter((h) => h.kind === 'explicit' || h.kind === 'exclusion');
   const overlaps = (a, b) => a.index < b.index + b.length && b.index < a.index + a.length;
   const filtered = hits.filter((h) => {
@@ -232,8 +244,9 @@ export function classifyWithRules(offer) {
   }
 
   // Passages justificatifs (dédoublonnés, ordonnés par importance).
-  const order = { exclusion: 0, explicit: 1, contract: 2, weak: 3 };
-  const relevant = [...exclusion, ...explicit, ...contract, ...weak].sort((a, b) => order[a.kind] - order[b.kind]);
+  const optional = filtered.filter((h) => h.kind === 'optional').map((h) => ({ ...h, label: `${h.label} (évolution possible, non exigée)` }));
+  const order = { exclusion: 0, explicit: 1, contract: 2, weak: 3, optional: 4 };
+  const relevant = [...exclusion, ...explicit, ...contract, ...weak, ...optional].sort((a, b) => order[a.kind] - order[b.kind]);
   const seen = new Map();
   const evidence = [];
   for (const h of relevant) {
@@ -251,7 +264,7 @@ export function classifyWithRules(offer) {
       quote,
       matches: [h.match],
       signal: h.label,
-      polarity: h.kind === 'explicit' ? 'positive' : h.kind === 'weak' ? 'neutral' : 'negative',
+      polarity: h.kind === 'explicit' ? 'positive' : h.kind === 'weak' || h.kind === 'optional' ? 'neutral' : 'negative',
       origin: h.origin,
     };
     seen.set(key, ev);

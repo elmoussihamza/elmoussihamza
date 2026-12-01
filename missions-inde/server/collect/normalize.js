@@ -175,7 +175,7 @@ export function detectSector({ title = '', description = '', romeCode = '', hint
 
 /** Compétences : dictionnaire de technologies + compétences fournies par la source. */
 const SKILL_WORDS = ['JavaScript', 'TypeScript', 'React', 'Angular', 'Vue.js', 'Node.js', 'Python', 'Django', 'Flask', 'Java', 'Spring', 'PHP', 'Symfony', 'Laravel', 'WordPress', 'C#', '.NET', 'Go', 'Rust', 'Ruby', 'Swift', 'Kotlin', 'Flutter', 'SQL', 'PostgreSQL', 'MySQL', 'MongoDB', 'AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'Terraform', 'Linux', 'Git', 'Figma', 'Photoshop', 'Illustrator', 'InDesign', 'After Effects', 'Premiere Pro', 'Canva', 'SEO', 'Google Ads', 'Excel', 'Power BI', 'Tableau', 'SAP', 'Salesforce', 'Machine Learning', 'Deep Learning', 'TensorFlow', 'PyTorch', 'LLM', 'NLP', 'Spark', 'Shopify', 'Permis B', 'CACES', 'Habilitation électrique', 'Anglais'];
-const SKILL_RES = SKILL_WORDS.map((w) => [w, new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\#]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu')]);
+const SKILL_RES = SKILL_WORDS.map((w) => [w, new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu')]);
 
 export function extractSkills(text, provided = []) {
   const out = new Map();
