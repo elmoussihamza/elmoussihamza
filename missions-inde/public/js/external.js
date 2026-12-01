@@ -40,6 +40,17 @@ export function externalLinks({ q = '', locationLabel = '', radius = 25, addStat
   ];
 }
 
+/**
+ * Plateformes de missions qui travaillent avec des indépendants / auto-entrepreneurs.
+ * Elles n'ont pas d'API publique et fonctionnent surtout via leur application mobile :
+ * on renvoie donc simplement vers leur site. Pour corriger une adresse, modifiez-la ici.
+ */
+export const INDEPENDENT_PLATFORMS = [
+  { name: 'StaffMe', url: 'https://www.staffme.fr', hint: 'missions courtes · freelance et intérim : vérifiez le contrat' },
+  { name: 'Brigad', url: 'https://www.brigad.co', hint: 'restauration, hôtellerie, santé' },
+  { name: 'Student Pop', url: 'https://www.studentpop.fr', hint: 'missions pour étudiants auto-entrepreneurs' },
+];
+
 /** Bloc HTML prêt à insérer. */
 export function externalLinksBlock(params) {
   const links = externalLinks(params);
@@ -52,6 +63,11 @@ export function externalLinksBlock(params) {
     <div class="external-links">
       ${links.map((l) => `<a class="btn btn-sm" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} ↗ <span class="muted small">${esc(l.hint)}</span></a>`).join('')}
     </div>
+    <div class="external-head" style="margin:14px 0 8px"><strong>Plateformes de missions pour indépendants</strong></div>
+    <div class="external-links">
+      ${INDEPENDENT_PLATFORMS.map((p) => `<a class="btn btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.name)} ↗ <span class="muted small">${esc(p.hint)}</span></a>`).join('')}
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Ces plateformes fonctionnent surtout via leur application mobile. Les conditions (âge, statut étudiant, métier) varient : vérifiez-les sur leur site.</p>
     <p class="small muted" style="margin:8px 0 0">Ces sites s'ouvrent dans un nouvel onglet : MissionsIndé ne copie pas leurs annonces.
       Vous en trouvez une intéressante ? <a href="#/analyser">Analysez-la ici</a> pour savoir si votre statut est accepté.</p>
   </div>`;

@@ -76,3 +76,13 @@ test('« en télétravail » = 100 % à distance, sauf si partiel', () => {
   assert.equal(detectWorkMode('Poste en télétravail partiel.'), 'hybrid');
   assert.equal(detectWorkMode('Possibilité de travailler en télétravail 2 jours par semaine'), 'hybrid');
 });
+
+test('plateformes pour indépendants affichées dans « Chercher aussi ailleurs »', async () => {
+  const { externalLinksBlock, INDEPENDENT_PLATFORMS } = await import('../public/js/external.js');
+  const htmlBlock = externalLinksBlock({ q: 'serveur' });
+  for (const p of INDEPENDENT_PLATFORMS) {
+    assert.match(p.url, /^https:\/\//);
+    assert.ok(htmlBlock.includes(p.url), p.name);
+  }
+  assert.ok(htmlBlock.includes('studentpop.fr'));
+});
