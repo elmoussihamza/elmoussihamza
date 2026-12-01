@@ -166,7 +166,21 @@ export function getDb() {
   }
   db = new DatabaseSync(config.databasePath);
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/**
+ * Migrations : ajoute les colonnes apparues après la première version,
+ * sans perdre les données des bases déjà créées.
+ */
+function migrate(d) {
+  const cols = d.prepare('PRAGMA table_info(offers)').all().map((c) => c.name);
+  if (!cols.includes('owner_user_id')) {
+    // Annonces importées par un utilisateur (« Analyser une annonce ») : privées, supprimées avec le compte.
+    d.exec('ALTER TABLE offers ADD COLUMN owner_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE');
+  }
+  d.exec('CREATE INDEX IF NOT EXISTS idx_offers_owner ON offers (owner_user_id)');
 }
 
 /** Exécute `fn` dans une transaction (tout ou rien). */

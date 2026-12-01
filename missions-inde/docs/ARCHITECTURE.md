@@ -67,6 +67,8 @@ Voir `server/db.js` (schéma commenté). Tables : `offers` (+ index plein texte 
 | GET/PUT/DELETE | `/api/favorites[/:id]` | Favoris + étape de candidature + notes |
 | GET/POST/PATCH/DELETE | `/api/alerts[/:id]` | Alertes |
 | GET/POST | `/api/notifications`, `/api/notifications/read` | Notifications |
+| POST | `/api/analyze` | Classe un texte d'annonce collé (rien n'est enregistré) |
+| POST | `/api/imports` | Enregistre l'annonce analysée comme annonce privée + favori |
 | GET | `/api/dashboard` | Synthèse du tableau de bord |
 | POST | `/api/admin/collect`, `/api/admin/check-links` | Actions d'administration (localhost ou `ADMIN_TOKEN`) |
 

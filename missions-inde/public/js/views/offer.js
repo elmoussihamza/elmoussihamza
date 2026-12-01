@@ -9,7 +9,7 @@ const POLARITY_LABEL = { positive: 'Preuve favorable', negative: 'Élément déf
 const STATUS_LABELS = { saved: 'Sauvegardée', applied: 'Candidature envoyée', interview: 'Échange en cours', won: 'Mission obtenue', lost: 'Non retenue' };
 
 /** Surligne dans la description les mots qui ont déclenché la classification. */
-function highlightDescription(text, evidence) {
+export function highlightDescription(text, evidence) {
   let out = esc(text);
   const terms = [];
   for (const ev of evidence) for (const m of ev.matches || []) if (m && m.length >= 3) terms.push({ m: esc(m), cls: `m-${ev.polarity}` });
@@ -44,13 +44,14 @@ export async function renderOffer(app, { match }) {
     <div class="detail">
       <article class="card">
         <p style="margin-bottom:8px"><button type="button" class="btn btn-sm btn-ghost" id="back-btn">← Retour aux résultats</button></p>
+        ${o.is_import ? raw(`<div class="notice import-note">📥 Annonce ajoutée par vous depuis <strong>${esc(o.source_info?.name?.replace(' (ajoutée par vous)', '') || 'un autre site')}</strong> — visible uniquement par vous. Le classement est calculé à partir du texte que vous avez collé.</div>`) : ''}
         ${inactive ? raw('<div class="notice notice-red">Cette annonce n’est plus disponible sur sa source (retirée ou expirée). Elle reste visible car elle figure dans vos favoris.</div>') : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${badge(o.category)}<span class="chip">${WORK_MODES[o.work_mode]}</span>${o.sector ? raw(`<span class="chip">${esc(meta.sectors[o.sector] || o.sector)}</span>`) : ''}</div>
         <h1 style="font-size:1.7rem;margin-top:12px">${o.title}</h1>
         <p class="offer-company" style="font-size:1rem">${o.company || 'Entreprise non communiquée'}${o.location_label ? ` · ${o.location_label}` : ''}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
-          <a class="btn btn-primary" href="${o.url}" target="_blank" rel="noopener noreferrer nofollow">Voir et postuler sur ${o.source_info?.name || o.source} ↗</a>
-          <button class="btn ${o.is_favorite ? 'is-fav' : ''}" id="fav-btn">${o.is_favorite ? '★ Dans vos favoris' : '☆ Sauvegarder'}</button>
+          ${o.url ? raw(html`<a class="btn btn-primary" href="${o.url}" target="_blank" rel="noopener noreferrer nofollow">Voir et postuler sur ${o.is_import ? 'le site d’origine' : o.source_info?.name || o.source} ↗</a>`) : ''}
+          <button class="btn ${o.is_favorite && !o.is_import ? 'is-fav' : ''} ${o.is_import ? 'btn-danger' : ''}" id="fav-btn">${o.is_import ? '🗑 Supprimer cette annonce' : o.is_favorite ? '★ Dans vos favoris' : '☆ Sauvegarder'}</button>
         </div>
         <h2>Description de l'annonce</h2>
         <p class="muted small">Texte d'origine fourni par la source. Les passages <mark class="m-positive">favorables</mark>, <mark class="m-negative">défavorables</mark> ou <mark class="m-neutral">à confirmer</mark> sont surlignés.</p>
@@ -102,6 +103,7 @@ export async function renderOffer(app, { match }) {
   if (mm) miniMap(mm, { lat: o.lat, lon: o.lon, approx: o.geo_precision === 'departement', center: loc });
 
   app.querySelector('#fav-btn').addEventListener('click', async () => {
+    if (o.is_import && !confirm('Supprimer définitivement cette annonce importée ?')) return;
     if (!state.user) {
       toast('Créez un compte gratuit pour sauvegarder vos missions.');
       navigate('connexion', { next: `/offre/${id}` });
@@ -110,6 +112,11 @@ export async function renderOffer(app, { match }) {
     try {
       if (o.is_favorite) await api.del(`/api/favorites/${id}`);
       else await api.put(`/api/favorites/${id}`, {});
+      if (o.is_import) {
+        toast('Annonce supprimée.');
+        navigate('tableau-de-bord', { tab: 'favoris' });
+        return;
+      }
       toast(o.is_favorite ? 'Retirée des favoris.' : 'Ajoutée aux favoris.');
       renderOffer(app, { match });
     } catch (err) {

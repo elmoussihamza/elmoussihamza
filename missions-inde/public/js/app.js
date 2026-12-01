@@ -11,6 +11,7 @@ import { renderDashboard } from './views/dashboard.js';
 import { renderLogin, renderRegister } from './views/auth.js';
 import { renderSources } from './views/sources.js';
 import { renderPrivacy, renderHowItWorks } from './views/pages.js';
+import { renderAnalyze } from './views/analyze.js';
 
 export const state = { user: null, meta: null, unread: 0 };
 
@@ -18,6 +19,7 @@ const routes = [
   { re: /^$/, view: renderHome, nav: '' },
   { re: /^recherche$/, view: renderSearch, nav: 'recherche' },
   { re: /^offre\/(\d+)$/, view: renderOffer, nav: 'recherche' },
+  { re: /^analyser$/, view: renderAnalyze, nav: 'analyser' },
   { re: /^tableau-de-bord$/, view: renderDashboard, nav: 'tableau-de-bord' },
   { re: /^connexion$/, view: renderLogin, nav: '' },
   { re: /^inscription$/, view: renderRegister, nav: '' },

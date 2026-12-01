@@ -15,12 +15,17 @@ import { searchCommunes, reverseGeocode } from './geo/geocoder.js';
 import { haversineKm } from './geo/haversine.js';
 import { runCollection, isCollecting } from './collect/runner.js';
 import { checkLinks } from './collect/linkcheck.js';
+import { analyzeAnnouncement, saveImport, PLATFORMS } from './imports.js';
 import { currentUser, requireUser, hashPassword, verifyPassword, createSession, endSession, validateCredentials } from './auth.js';
 
 export const api = new Router();
 const db = () => getDb();
 
-const sourceInfo = (id) => {
+const sourceInfo = (id, rawMeta) => {
+  if (id === 'import') {
+    const meta = typeof rawMeta === 'string' ? JSON.parse(rawMeta || '{}') : rawMeta || {};
+    return { id, name: `${meta.platformName || 'Autre site'} (ajoutée par vous)`, homepage: null, terms: 'Annonce importée par l’utilisateur, visible uniquement par lui.' };
+  }
   const s = ALL_SOURCES.find((x) => x.id === id);
   return s ? { id: s.id, name: s.name, homepage: s.homepage, terms: s.terms } : { id, name: id };
 };
@@ -35,7 +40,7 @@ function favoriteIds(user, ids) {
 
 api.get('/api/meta', () => {
   const d = db();
-  const counts = Object.fromEntries(d.prepare("SELECT category, COUNT(*) n FROM offers WHERE status = 'active' AND duplicate_of IS NULL GROUP BY category").all().map((r) => [r.category, r.n]));
+  const counts = Object.fromEntries(d.prepare("SELECT category, COUNT(*) n FROM offers WHERE status = 'active' AND duplicate_of IS NULL AND owner_user_id IS NULL GROUP BY category").all().map((r) => [r.category, r.n]));
   const lastRun = d.prepare('SELECT MAX(finished_at) AS t FROM collect_runs WHERE error IS NULL').get()?.t || null;
   return {
     appName: 'MissionsIndé',
@@ -84,15 +89,16 @@ api.get('/api/offers', ({ req, query }) => {
 
 api.get('/api/offers/:id', ({ req, params, query }) => {
   const offer = getOfferById(Number(params.id));
-  if (!offer) throw new HttpError(404, 'Annonce introuvable.');
   const user = currentUser(req);
+  // Une annonce importée n'est visible que par la personne qui l'a ajoutée.
+  if (!offer || (offer.owner_user_id && offer.owner_user_id !== user?.id)) throw new HttpError(404, 'Annonce introuvable.');
   const lat = Number(query.lat);
   const lon = Number(query.lon);
   const distance = Number.isFinite(lat) && Number.isFinite(lon) && offer.lat !== null && offer.work_mode !== 'remote' ? Math.round(haversineKm(lat, lon, offer.lat, offer.lon) * 10) / 10 : null;
   // Autres publications de la même annonce (doublons détectés sur d'autres sources)
   const twins = db().prepare('SELECT id, source, url FROM offers WHERE (duplicate_of = ? OR id = ?) AND id != ?').all(offer.id, offer.duplicate_of ?? -1, offer.id).map((t) => ({ ...t, source_info: sourceInfo(t.source) }));
   const fav = user ? db().prepare('SELECT note, status FROM favorites WHERE user_id = ? AND offer_id = ?').get(user.id, offer.id) : null;
-  return { ...offer, distance_km: distance, source_info: sourceInfo(offer.source), duplicates: twins, is_favorite: Boolean(fav), favorite: fav || null };
+  return { ...offer, distance_km: distance, is_import: Boolean(offer.owner_user_id), source_info: sourceInfo(offer.source, offer.raw_meta), duplicates: twins, is_favorite: Boolean(fav), favorite: fav || null };
 });
 
 // ───────────────────────────── Géographie ─────────────────────────────
@@ -166,6 +172,7 @@ api.get('/api/me/export', ({ req, res }) => {
     favorites: d.prepare('SELECT f.*, o.title, o.url FROM favorites f JOIN offers o ON o.id = f.offer_id WHERE f.user_id = ?').all(user.id),
     alerts: d.prepare('SELECT * FROM alerts WHERE user_id = ?').all(user.id).map((a) => ({ ...a, params: JSON.parse(a.params) })),
     notifications: d.prepare('SELECT * FROM notifications WHERE user_id = ?').all(user.id),
+    importedAnnouncements: d.prepare('SELECT id, title, company, url, location_label, description, category, first_seen_at FROM offers WHERE owner_user_id = ?').all(user.id),
   };
   res.setHeader('Content-Disposition', 'attachment; filename="missionsinde-mes-donnees.json"');
   return data;
@@ -188,15 +195,16 @@ const FAV_STATUSES = ['saved', 'applied', 'interview', 'won', 'lost'];
 api.get('/api/favorites', ({ req }) => {
   const user = requireUser(req);
   const rows = db().prepare(`SELECT f.note, f.status AS fav_status, f.created_at AS saved_at, o.id, o.title, o.company, o.url, o.source, o.category,
-                                    o.location_label, o.work_mode, o.rate_label, o.daily_rate_min, o.daily_rate_max, o.published_at, o.status, o.lat, o.lon
+                                    o.location_label, o.work_mode, o.rate_label, o.daily_rate_min, o.daily_rate_max, o.published_at, o.status, o.lat, o.lon, o.raw_meta, o.owner_user_id
                              FROM favorites f JOIN offers o ON o.id = f.offer_id WHERE f.user_id = ? ORDER BY f.created_at DESC`).all(user.id);
-  return rows.map((r) => ({ ...r, source_info: sourceInfo(r.source) }));
+  return rows.map(({ raw_meta: rawMeta, ...r }) => ({ ...r, is_import: Boolean(r.owner_user_id), source_info: sourceInfo(r.source, rawMeta) }));
 });
 
 api.put('/api/favorites/:id', ({ req, params, body }) => {
   const user = requireUser(req);
   const offerId = Number(params.id);
-  if (!db().prepare('SELECT 1 FROM offers WHERE id = ?').get(offerId)) throw new HttpError(404, 'Annonce introuvable.');
+  const target = db().prepare('SELECT owner_user_id FROM offers WHERE id = ?').get(offerId);
+  if (!target || (target.owner_user_id && target.owner_user_id !== user.id)) throw new HttpError(404, 'Annonce introuvable.');
   const status = FAV_STATUSES.includes(body.status) ? body.status : 'saved';
   const note = body.note === undefined ? null : String(body.note).slice(0, 2000);
   db().prepare(`INSERT INTO favorites (user_id, offer_id, note, status, created_at) VALUES (?, ?, ?, ?, ?)
@@ -207,6 +215,8 @@ api.put('/api/favorites/:id', ({ req, params, body }) => {
 api.del('/api/favorites/:id', ({ req, params }) => {
   const user = requireUser(req);
   db().prepare('DELETE FROM favorites WHERE user_id = ? AND offer_id = ?').run(user.id, Number(params.id));
+  // Retirer une annonce importée de ses favoris la supprime (elle n'existe que pour cet utilisateur).
+  db().prepare('DELETE FROM offers WHERE id = ? AND owner_user_id = ?').run(Number(params.id), user.id);
   return { ok: true };
 });
 
@@ -279,6 +289,23 @@ api.post('/api/notifications/read', ({ req, body }) => {
   return { ok: true };
 });
 
+// ───────────────────────────── Analyser une annonce ─────────────────────────────
+
+api.get('/api/analyze/platforms', () => PLATFORMS);
+
+/** Classe un texte d'annonce collé par l'utilisateur (rien n'est enregistré). */
+api.post('/api/analyze', async ({ req, body }) => {
+  rateLimit(`analyze:${clientIp(req)}`, { max: 60, windowMs: 60_000 });
+  return analyzeAnnouncement(body, { lat: Number(body.lat), lon: Number(body.lon) });
+});
+
+/** Enregistre l'annonce analysée dans les favoris de l'utilisateur (annonce privée). */
+api.post('/api/imports', async ({ req, body }) => {
+  const user = requireUser(req);
+  rateLimit(`import:${user.id}`, { max: 60, windowMs: 3600_000 });
+  return saveImport(user, body);
+});
+
 // ───────────────────────────── Tableau de bord ─────────────────────────────
 
 api.get('/api/dashboard', ({ req }) => {
@@ -294,7 +321,7 @@ api.get('/api/dashboard', ({ req }) => {
     const remote = searchOffers({ workMode: 'remote', category: 'compatible', pageSize: 1 }, { withMap: false, withFacets: false });
     nearby = { label: user.home_label, radius: 25, compatible: r.facets.categories.compatible, verify: r.facets.categories.verify, remoteCompatible: remote.total };
   }
-  const newThisWeek = d.prepare("SELECT COUNT(*) n FROM offers WHERE status = 'active' AND duplicate_of IS NULL AND category = 'compatible' AND first_seen_at > ?").get(new Date(Date.now() - 7 * 86400e3).toISOString()).n;
+  const newThisWeek = d.prepare("SELECT COUNT(*) n FROM offers WHERE status = 'active' AND duplicate_of IS NULL AND owner_user_id IS NULL AND category = 'compatible' AND first_seen_at > ?").get(new Date(Date.now() - 7 * 86400e3).toISOString()).n;
   return { favorites: favStats, unread, alerts: { total: alerts.n, active: alerts.a || 0 }, expiredFavorites: expiredFavs, nearby, newCompatibleThisWeek: newThisWeek };
 });
 

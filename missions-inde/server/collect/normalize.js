@@ -33,7 +33,9 @@ export function detectWorkMode(text, { defaultMode = 'unknown' } = {}) {
   const t = (text || '').toLowerCase();
   const full = /(100\s?%|full|totalement|enti[èe]rement|complet)\s*(en\s+)?(t[ée]l[ée]travail|remote|à distance|a distance)|t[ée]l[ée]travail\s+(total|complet|à 100|a 100|int[ée]gral)|full[\s-]remote|fully remote|remote[\s-]first|100\s?%\s*remote|mission\s+(?:à|a)\s+distance|travail\s+(?:à|a)\s+distance\s+(?:uniquement|exclusivement)/;
   const hybrid = /hybride|hybrid|t[ée]l[ée]travail\s+(partiel|possible|occasionnel|\d\s?(j|jours?)|jusqu)|\d\s?(j|jours?)\s+(de\s+)?t[ée]l[ée]travail|remote\s+partiel|\d\s?(jours?|days?)\s+(sur site|on[\s-]site|au bureau|in office)|partiellement\s+(?:à|a)\s+distance/;
-  if (full.test(t)) return 'remote';
+  // « mission en télétravail » (sans « partiel », « 2 jours »…) = entièrement à distance
+  const enRemote = /\ben\s+(?:t[ée]l[ée]travail|remote)\b(?!\s*(?:partiel|possible|occasionnel|ponctuel|\d|jusqu|certains|quelques|une\s+partie))/;
+  if (full.test(t) || (enRemote.test(t) && !hybrid.test(t))) return 'remote';
   if (hybrid.test(t)) return 'hybrid';
   if (/\bt[ée]l[ée]travail\b|\bremote\b/.test(t)) return defaultMode === 'onsite' ? 'hybrid' : defaultMode === 'unknown' ? 'hybrid' : defaultMode;
   return defaultMode;

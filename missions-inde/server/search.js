@@ -62,7 +62,8 @@ export function toFtsQuery(input) {
 }
 
 function buildWhere(f, { skipCategory = false } = {}) {
-  const where = ["o.status = 'active'", 'o.duplicate_of IS NULL'];
+  // Les annonces importées par un utilisateur sont privées : jamais dans la recherche publique.
+  const where = ["o.status = 'active'", 'o.duplicate_of IS NULL', 'o.owner_user_id IS NULL'];
   const args = [];
   const push = (clause, ...values) => { where.push(clause); args.push(...values); };
   const inList = (col, values) => push(`${col} IN (${values.map(() => '?').join(',')})`, ...values);

@@ -92,17 +92,17 @@ async function overview(el, meta) {
 async function favorites(el) {
   const list = await api.get('/api/favorites');
   if (!list.length) {
-    el.innerHTML = '<div class="empty card"><h2>Aucun favori pour l’instant</h2><p>Cliquez sur ☆ sur une annonce pour la sauvegarder et suivre votre candidature.</p><a class="btn btn-primary" href="#/recherche">Rechercher des missions</a></div>';
+    el.innerHTML = '<div class="empty card"><h2>Aucun favori pour l’instant</h2><p>Cliquez sur ☆ sur une annonce pour la sauvegarder et suivre votre candidature, ou ajoutez une annonce trouvée sur LinkedIn, Indeed, Leboncoin…</p><a class="btn btn-primary" href="#/recherche">Rechercher des missions</a> <a class="btn" href="#/analyser">Analyser une annonce</a></div>';
     return;
   }
-  el.innerHTML = html`<div class="card table-wrap"><table class="table">
+  el.innerHTML = html`<p style="margin:0 0 12px"><a class="btn btn-sm" href="#/analyser">📥 Ajouter une annonce trouvée ailleurs (LinkedIn, Indeed, Leboncoin…)</a></p><div class="card table-wrap"><table class="table">
     <thead><tr><th>Mission</th><th>Statut</th><th>Étape</th><th>Sauvegardée</th><th></th></tr></thead>
     <tbody>${list.map((f) => raw(html`<tr data-id="${f.id}">
-      <td><a href="#/offre/${f.id}"><strong>${f.title}</strong></a><br><span class="muted small">${f.company || ''} · ${f.location_label || ''} · ${f.source_info.name}</span>${f.status !== 'active' ? raw('<br><span class="small" style="color:var(--red)">Annonce retirée par la source</span>') : ''}</td>
+      <td><a href="#/offre/${f.id}"><strong>${f.title}</strong></a><br><span class="muted small">${f.company || ''} · ${f.location_label || ''} · ${f.source_info.name}</span>${f.status !== 'active' && !f.is_import ? raw('<br><span class="small" style="color:var(--red)">Annonce retirée par la source</span>') : ''}</td>
       <td>${badge(f.category)}</td>
       <td><select class="input" data-status style="min-width:170px">${Object.entries(STATUS_LABELS).map(([k, l]) => raw(`<option value="${k}" ${k === f.fav_status ? 'selected' : ''}>${l}</option>`))}</select></td>
       <td class="small muted">${timeAgo(f.saved_at)}</td>
-      <td style="white-space:nowrap"><a class="btn btn-sm" href="${f.url}" target="_blank" rel="noopener nofollow">Annonce ↗</a> <button class="btn btn-sm btn-danger" data-remove>Retirer</button></td>
+      <td style="white-space:nowrap">${f.url ? raw(html`<a class="btn btn-sm" href="${f.url}" target="_blank" rel="noopener nofollow">Annonce ↗</a>`) : ''} <button class="btn btn-sm btn-danger" data-remove>${f.is_import ? 'Supprimer' : 'Retirer'}</button></td>
     </tr>`))}</tbody></table></div>`;
   el.addEventListener('change', async (e) => {
     if (!e.target.matches('[data-status]')) return;

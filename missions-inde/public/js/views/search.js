@@ -8,6 +8,7 @@ import { loadMeta, replaceParams, state, navigate } from '../app.js';
 import { mountLocationPicker, loadSavedLocation } from '../location.js';
 import { createMap } from '../map.js';
 import { offerCard, bindFavoriteButtons } from './cards.js';
+import { externalLinksBlock } from '../external.js';
 
 const TABS = [
   { key: 'compatible,verify', label: 'Résultats principaux', hint: 'Accepté + à vérifier' },
@@ -128,6 +129,7 @@ export async function renderSearch(app, { params }) {
           </div>
           <button type="button" class="btn btn-sm" id="save-alert">🔔 Créer une alerte</button>
         </div>
+        <div id="external"></div>
         <div id="split" class="split">
           <div class="results-list">
             <div id="results"></div>
@@ -145,6 +147,10 @@ export async function renderSearch(app, { params }) {
   let map = null;
   let lastController = null;
   let remoteToastShown = false;
+  let extStatus = true;
+  const renderExternal = () => {
+    $('#external').innerHTML = externalLinksBlock({ q: f.q, locationLabel: f.lat !== null ? f.locationLabel : '', radius: f.radius, addStatus: extStatus });
+  };
 
   mountLocationPicker($('#loc-picker'), {
     value: f.lat !== null ? { lat: f.lat, lon: f.lon, label: f.locationLabel } : null,
@@ -200,6 +206,7 @@ export async function renderSearch(app, { params }) {
   async function run() {
     replaceParams('recherche', { ...apiParams(), pageSize: undefined, view: f.view === 'list' ? undefined : f.view, category: f.category === 'compatible,verify' ? undefined : f.category, page: f.page > 1 ? f.page : undefined });
     $('#cat-notice').innerHTML = noticeFor(f.category);
+    renderExternal();
     $('#results').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     lastController?.abort();
     const controller = new AbortController();
@@ -299,6 +306,11 @@ export async function renderSearch(app, { params }) {
     }
   });
   bindFavoriteButtons($('#results'));
+  $('#external').addEventListener('change', (e) => {
+    if (!e.target.matches('[data-ext-status]')) return;
+    extStatus = e.target.checked;
+    renderExternal();
+  });
 
   setView(f.view);
   if (params.near === '1' && f.lat === null) {

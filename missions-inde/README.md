@@ -18,6 +18,14 @@ durée, compétences, source, date), **« Missions près de chez moi »** (ville
 facultative, rayons 5-10-25-50-100 km, carte interactive, distance calculée), favoris avec suivi de
 candidature, alertes et notifications, tableau de bord, export et suppression des données (RGPD).
 
+**LinkedIn, Indeed, Leboncoin** : ces sites interdisent la collecte automatique de leurs annonces. MissionsIndé
+propose donc deux fonctions légales :
+- **« Chercher aussi ailleurs »** : depuis chaque recherche, des boutons ouvrent LinkedIn, Indeed et Leboncoin
+  avec vos mots-clés, votre ville et votre rayon déjà remplis ;
+- **« Analyser une annonce »** : collez le texte d'une annonce trouvée sur n'importe quel site, obtenez son
+  classement (vert/orange/rouge) avec les preuves, puis ajoutez-la à vos favoris. Ces annonces importées sont
+  privées : visibles uniquement par vous, jamais dans la recherche publique.
+
 ---
 
 ## 1. Installer (une seule fois)
@@ -97,7 +105,7 @@ FRANCE_TRAVAIL_CLIENT_SECRET=votre_cle_secrete
 | `npm run collect -- boamp jobicy` | Collecte seulement certaines sources |
 | `npm run check-links` | Vérifie que les annonces sont toujours en ligne |
 | `npm run reclassify` | Recalcule la classification de toutes les annonces (après modification des règles) |
-| `npm test` | Lance les 38 tests automatiques |
+| `npm test` | Lance les tests automatiques |
 
 ## 5. Classification par IA (facultatif)
 
@@ -147,7 +155,8 @@ Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Ajouter une source 
 | Remotive | API publique | non | *Désactivée par défaut* : ses conditions interdisent d'afficher ses offres pour collecter des inscriptions. |
 | RSS | Flux publics | non | Ajoutez vos flux autorisés dans `RSS_FEEDS`. |
 
-Aucun scraping : les plateformes sans API ou flux autorisé (Malt, LinkedIn, Indeed…) ne sont pas collectées.
+Aucun scraping : les plateformes sans API ou flux autorisé (LinkedIn, Indeed, Leboncoin, Malt…) ne sont pas
+collectées. Pour elles, utilisez les boutons « Chercher aussi ailleurs » et la page « Analyser une annonce ».
 Aucune annonce n'est inventée : tout provient des sources ci-dessus, avec lien direct vers l'original.
 
 ### Structure du projet
@@ -162,6 +171,7 @@ missions-inde/
 │   ├── auth.js               comptes, mots de passe (scrypt), sessions
 │   ├── search.js             moteur de recherche (filtres, distance, tri)
 │   ├── alerts.js             alertes → notifications
+│   ├── imports.js            « Analyser une annonce » (annonces collées, privées)
 │   ├── classifier/
 │   │   ├── rules.js          ★ classification par règles + passages justificatifs
 │   │   ├── llm.js            classification IA facultative + garde-fou

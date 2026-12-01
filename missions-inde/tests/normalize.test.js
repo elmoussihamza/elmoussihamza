@@ -56,3 +56,23 @@ test('géographie', () => {
   assert.ok(remoteOpenToFrance('Europe, EMEA'));
   assert.ok(!remoteOpenToFrance('USA only'));
 });
+
+test('liens externes LinkedIn / Indeed / Leboncoin', async () => {
+  globalThis.document = undefined;
+  const { externalLinks } = await import('../public/js/external.js');
+  const [li, ind, lbc] = externalLinks({ q: 'plombier', locationLabel: 'Lyon (69001)', radius: 25 });
+  const liUrl = new URL(li.url);
+  assert.equal(liUrl.hostname, 'www.linkedin.com');
+  assert.equal(liUrl.searchParams.get('location'), 'Lyon');
+  assert.match(liUrl.searchParams.get('keywords'), /plombier.*auto-entrepreneur/);
+  assert.equal(new URL(ind.url).searchParams.get('radius'), '25');
+  assert.equal(new URL(lbc.url).searchParams.get('category'), '33');
+  const plain = externalLinks({ q: 'plombier', addStatus: false });
+  assert.equal(new URL(plain[1].url).searchParams.get('q'), 'plombier');
+});
+
+test('« en télétravail » = 100 % à distance, sauf si partiel', () => {
+  assert.equal(detectWorkMode('Mission de 3 mois en télétravail.'), 'remote');
+  assert.equal(detectWorkMode('Poste en télétravail partiel.'), 'hybrid');
+  assert.equal(detectWorkMode('Possibilité de travailler en télétravail 2 jours par semaine'), 'hybrid');
+});

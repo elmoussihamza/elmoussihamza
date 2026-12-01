@@ -24,7 +24,7 @@ async function urlAlive(url) {
 
 export async function checkLinks({ batch = config.linkcheckBatch, log = console.log } = {}) {
   const db = getDb();
-  const rows = db.prepare("SELECT id, source, external_id, url FROM offers WHERE status = 'active' AND duplicate_of IS NULL ORDER BY COALESCE(last_checked_at, '') ASC LIMIT ?").all(batch);
+  const rows = db.prepare("SELECT id, source, external_id, url FROM offers WHERE status = 'active' AND duplicate_of IS NULL AND owner_user_id IS NULL ORDER BY COALESCE(last_checked_at, '') ASC LIMIT ?").all(batch);
   const ok = db.prepare('UPDATE offers SET last_checked_at = ? WHERE id = ?');
   const dead = db.prepare("UPDATE offers SET last_checked_at = ?, status = 'removed' WHERE id = ?");
   let alive = 0;

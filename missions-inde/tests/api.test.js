@@ -133,3 +133,42 @@ test('fichiers statiques et en-têtes de sécurité', async () => {
   assert.equal((await fetch(`${base}/../server/config.js`)).status, 200); // renvoie index.html, jamais le code serveur
   assert.doesNotMatch(await (await fetch(`${base}/..%2fserver%2fconfig.js`)).text(), /FRANCE_TRAVAIL_CLIENT_SECRET/);
 });
+
+test('analyser une annonce collée (sans compte, rien n’est enregistré)', async () => {
+  cookie = '';
+  const before = getDb().prepare('SELECT COUNT(*) n FROM offers').get().n;
+  const r = await call('POST', '/api/analyze', { text: 'Développeur web freelance\nNous recherchons un auto-entrepreneur pour une mission de 3 mois en télétravail. TJM 400 €.', url: 'https://www.linkedin.com/jobs/view/123' });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.category, 'compatible');
+  assert.equal(r.data.platform, 'linkedin');
+  assert.equal(r.data.title, 'Développeur web freelance');
+  assert.equal(r.data.work_mode, 'remote');
+  assert.equal(r.data.rate_min, 400);
+  assert.equal(getDb().prepare('SELECT COUNT(*) n FROM offers').get().n, before);
+  assert.equal((await call('POST', '/api/analyze', { text: 'trop court' })).status, 400);
+  assert.equal((await call('POST', '/api/analyze', { text: 'x'.repeat(50), url: 'javascript:alert(1)' })).status, 400);
+});
+
+test('annonce importée : privée, dans les favoris, supprimée avec le favori', async () => {
+  cookie = '';
+  await call('POST', '/api/auth/register', { email: 'a@exemple.fr', password: 'motdepasse-solide', consent: true });
+  assert.equal((await call('POST', '/api/imports', { text: 'Plombier indépendant\nMission en statut micro-entrepreneur, paiement sur facture.' })).status, 200);
+  const favs = (await call('GET', '/api/favorites')).data;
+  const imported = favs.find((f) => f.is_import);
+  assert.ok(imported);
+  assert.match(imported.source_info.name, /ajoutée par vous/);
+  assert.equal((await call('GET', `/api/offers/${imported.id}`)).status, 200);
+  // Jamais dans la recherche publique
+  const search = (await call('GET', '/api/offers?q=plombier')).data;
+  assert.ok(search.results.every((o) => o.id !== imported.id));
+  // Invisible pour un autre utilisateur
+  const ownerCookie = cookie;
+  cookie = '';
+  await call('POST', '/api/auth/register', { email: 'b@exemple.fr', password: 'motdepasse-solide', consent: true });
+  assert.equal((await call('GET', `/api/offers/${imported.id}`)).status, 404);
+  assert.equal((await call('PUT', `/api/favorites/${imported.id}`, {})).status, 404);
+  // Le propriétaire la retire de ses favoris → elle est supprimée
+  cookie = ownerCookie;
+  await call('DELETE', `/api/favorites/${imported.id}`);
+  assert.equal(getDb().prepare('SELECT COUNT(*) n FROM offers WHERE id = ?').get(imported.id).n, 0);
+});
