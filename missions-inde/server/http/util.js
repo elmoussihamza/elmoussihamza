@@ -22,7 +22,7 @@ export function securityHeaders(res) {
     [
       "default-src 'self'",
       "script-src 'self' https://cdnjs.cloudflare.com",
-      "style-src 'self' https://cdnjs.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com", // styles en ligne : risque faible, les scripts restent stricts
       "img-src 'self' data: https://*.tile.openstreetmap.org https://cdnjs.cloudflare.com",
       "connect-src 'self'",
       "frame-ancestors 'none'",

@@ -1,1 +1,63 @@
-<!doctype html><title>t</title>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MissionsIndé — missions pour auto-entrepreneurs</title>
+  <meta name="description" content="Trouvez des missions réellement accessibles aux auto-entrepreneurs en France : classement intelligent, recherche près de chez vous, alertes.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Aller au contenu</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#/" class="brand" aria-label="MissionsIndé, accueil">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 22V10l8 7 8-7v12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Missions<strong>Indé</strong></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
+        <a href="#/recherche" data-nav="recherche">Rechercher</a>
+        <a href="#/recherche?near=1" data-nav="near">Près de chez moi</a>
+        <a href="#/tableau-de-bord" data-nav="tableau-de-bord">Tableau de bord</a>
+        <a href="#/sources" data-nav="sources">Sources</a>
+        <span class="nav-sep"></span>
+        <a href="#/tableau-de-bord?tab=notifications" class="nav-bell" id="nav-bell" hidden aria-label="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+          <span class="bell-count" id="bell-count" hidden>0</span>
+        </a>
+        <span id="nav-account"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1" aria-live="polite"></main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>MissionsIndé</strong> — agrégateur de missions pour auto-entrepreneurs.<br>
+        Les annonces restent la propriété de leurs sources : chaque carte renvoie vers l'annonce d'origine.
+      </div>
+      <nav aria-label="Liens de pied de page">
+        <a href="#/comment-ca-marche">Comment ça marche</a>
+        <a href="#/sources">Sources & conditions</a>
+        <a href="#/confidentialite">Confidentialité (RGPD)</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

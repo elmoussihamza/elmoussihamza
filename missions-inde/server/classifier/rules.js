@@ -229,9 +229,10 @@ export function classifyWithRules(offer) {
     } else {
       category = 'verify';
       confidence = contract.length ? 45 : 55;
+      const clues = [...new Set(weak.map((w) => w.label.replace(/\s*\(.*\)$/, '').replace(/^Mention /, '')))].slice(0, 3).join(', ');
       reason = contract.length
-        ? 'L’annonce évoque une prestation (freelance, consultant, prestataire) en alternative à un contrat salarié, sans confirmer l’acceptation des micro-entrepreneurs.'
-        : 'L’annonce évoque une prestation (freelance, consultant, prestataire, TJM…) mais ne confirme pas explicitement l’acceptation des micro-entrepreneurs. Vérifiez auprès du recruteur.';
+        ? `L’annonce évoque une prestation (${clues}) en alternative à un contrat salarié, sans confirmer l’acceptation des micro-entrepreneurs.`
+        : `Indices de prestation trouvés (${clues}), mais aucune confirmation explicite que les micro-entrepreneurs sont acceptés. Vérifiez auprès du recruteur.`;
     }
   } else if (contract.length) {
     category = 'excluded';

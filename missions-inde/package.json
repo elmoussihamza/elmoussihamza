@@ -12,7 +12,8 @@
     "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
     "collect": "node --disable-warning=ExperimentalWarning scripts/collect.js",
     "check-links": "node --disable-warning=ExperimentalWarning scripts/check-links.js",
-    "test": "node --disable-warning=ExperimentalWarning --test tests/"
+    "test": "node --disable-warning=ExperimentalWarning --test tests/",
+    "reclassify": "node --disable-warning=ExperimentalWarning scripts/reclassify.js"
   },
   "optionalDependencies": {
     "@anthropic-ai/sdk": "*"
