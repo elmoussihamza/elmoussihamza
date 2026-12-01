@@ -1,0 +1,253 @@
+<title>Neuro Decoded Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creator kit
+   IDEA the account itself: a phone profile, then each post laid out like a creator's planning board
+   PICTURE the profile mock with the 4-post grid, then each carousel at full size
+   COLOUR night violet ground, lilac and coral from the brain logo, sun yellow for tips
+   TYPE Archivo 900 + Inter
+   LAYOUT profile phone beside setup notes; each post: carousel left, caption and script right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ff,#120d24);--panel:light-dark(#ffffff,#1c1536);--ink:light-dark(#170f33,#f4f0ff);--soft:light-dark(#574d7a,#b9b0dc);--line:light-dark(#ddd6f5,#2e2652);--coral:#ff5a4e;--lilac:#a99bff;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#120d24;color:#f4f0ff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+h1{font:900 clamp(38px,5vw,56px)/1.03 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 16px}
+h1 span{color:var(--coral)}
+.hero p{color:#b9b0dc;margin:0 0 14px;max-width:62ch}
+.phone{background:#fff;color:#111;border-radius:36px;padding:22px 18px 18px;border:8px solid #2e2652}
+.prof{display:flex;gap:16px;align-items:center}
+.prof img{width:86px;height:86px;border-radius:50%;flex:none}
+.stats{display:flex;gap:14px;flex:1;justify-content:space-around;text-align:center;font-size:13px;color:#555}
+.stats b{display:block;font-size:17px;color:#111}
+.pname{font-weight:700;margin:12px 0 2px;font-size:15px}
+.pcat{color:#777;font-size:13px}
+.pbio{white-space:pre-line;font-size:14px;line-height:1.45;margin:4px 0 12px}
+.pbtn{display:flex;gap:6px}.pbtn span{flex:1;background:#efefef;border-radius:8px;text-align:center;font-size:13px;font-weight:700;padding:7px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:14px}
+.pgrid img{display:block;aspect-ratio:4/5;object-fit:cover;width:100%}
+.pgrid a:nth-child(4){grid-column:1}
+.setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.card{background:#1c1536;border:1px solid #2e2652;border-radius:16px;padding:18px}
+.card h3{margin:0 0 8px;font-size:17px;color:#f4f0ff}
+.card p,.card li{color:#b9b0dc;font-size:15px;margin:0}
+.card ol{margin:0;padding-left:20px}.card li{margin-bottom:6px}
+.card code{background:#120d24;padding:2px 6px;border-radius:6px;color:#ffd23f;overflow-wrap:anywhere}
+.post{border-top:1px solid var(--line)}
+.post .ph,.post .grid{max-width:1240px;margin:0 auto}
+.ph{display:flex;align-items:baseline;gap:14px;margin-bottom:20px!important}
+.num{background:var(--coral);color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:20px;white-space:nowrap}
+h2{font:900 clamp(28px,3.4vw,40px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:14px;scrollbar-width:thin}
+.car img{flex:0 0 100%;width:100%;aspect-ratio:4/5;scroll-snap-align:start;border-radius:14px;display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--soft)}
+button{font:700 15px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--lilac)}button:active{transform:translateY(1px)}
+button.copy{background:var(--coral);border-color:var(--coral);color:#fff}
+h3{font-size:18px;margin:0 0 10px}
+.txt h3:not(:first-child){margin-top:28px}
+.cap{white-space:pre-wrap;font:15px/1.55 Inter,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px;overflow-wrap:anywhere}
+.hook{font-weight:700;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+td.t{white-space:nowrap;font-weight:700;color:var(--coral)}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap,.grid{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px}.setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:500;flex:none}}
+</style>
+
+<header class="hero band"><div class="wrap">
+  <div class="phone">
+    <div class="prof"><img src="images/profile-picture.png" alt="neuro.decoded logo">
+      <div class="stats"><div><b>4</b>posts</div><div><b>0</b>followers</div><div><b>0</b>following</div></div></div>
+    <div class="pname">Neuro Decoded | Brain Science</div>
+    <div class="pcat">Science, Technology &amp; Engineering</div>
+    <div class="pbio">🧠 Your brain, decoded in 60 seconds
+🤖 Hosted by my AI twin · real science, cited
+📅 1 brain fact + 1 daily tip
+👇 Start with post #1</div>
+    <div class="pbtn"><span>Follow</span><span>Message</span></div>
+    <div class="pgrid"><a href="#post-1"><img src="images/post1-slide1.png" alt="Your brain is an energy hog"></a><a href="#post-2"><img src="images/post2-slide1.png" alt="Learning rewires your brain"></a><a href="#post-3"><img src="images/post3-slide1.png" alt="Sleep cleans your brain"></a><a href="#post-4"><img src="images/post4-slide1.png" alt="Dopamine is about wanting"></a></div>
+  </div>
+  <div>
+    <h1>neuro<span>.</span>decoded</h1>
+    <p>Your Instagram and TikTok kit: profile, 4 ready-to-post carousels with captions, and a 40-second TikTok script for each one, spoken by your AI twin. Every fact has its study on the slide.</p>
+    <div class="setup">
+      <div class="card"><h3>Profile</h3><ol>
+        <li>Handle: <code>@neuro.decoded</code> (backups: <code>@decoded.brain</code>, <code>@neuro.decode</code>)</li>
+        <li>Name field: <code>Neuro Decoded | Brain Science</code>, so “brain science” is searchable</li>
+        <li>Picture: <code>profile-picture.png</code></li>
+        <li>Switch to a Creator account, category Science.</li></ol></div>
+      <div class="card"><h3>Your AI twin</h3><ol>
+        <li>Film 2 to 5 min of yourself talking to camera, good light, plain background.</li>
+        <li>Create the avatar and voice clone in an avatar tool (HeyGen, Synthesia or Higgsfield).</li>
+        <li>Paste the “Voice” column of each script; add the slides as background.</li>
+        <li>Turn on the “AI-generated” label on TikTok and Instagram. Both platforms require it.</li></ol></div>
+      <div class="card"><h3>Posting plan</h3><ol>
+        <li>Post all 4 in order, one every 2 days, so the grid tells a story.</li>
+        <li>Instagram: carousel. TikTok: the twin video, or the slides as a photo post.</li>
+        <li>Best times to test: 12:00 to 14:00 and 19:00 to 21:00 your time.</li></ol></div>
+      <div class="card"><h3>Daily format</h3><ol>
+        <li>Slide 1: a surprising fact as the hook.</li>
+        <li>Slides 2 to 3: the science, with the source.</li>
+        <li>Slide 4: daily tip or quote of the day.</li>
+        <li>Slide 5: follow, plus a teaser for the next post.</li></ol></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="post band" id="post-1">
+  <div class="ph"><span class="num">Post 1</span><h2>Your brain is an energy hog</h2></div>
+  <div class="grid">
+    <div class="car-wrap">
+      <div class="car" tabindex="0" aria-label="Slides for post 1"><img src="images/post1-slide1.png" alt="Your brain is an energy hog, slide 1" loading="lazy"><img src="images/post1-slide2.png" alt="Your brain is an energy hog, slide 2" loading="lazy"><img src="images/post1-slide3.png" alt="Your brain is an energy hog, slide 3" loading="lazy"><img src="images/post1-slide4.png" alt="Your brain is an energy hog, slide 4" loading="lazy"><img src="images/post1-slide5.png" alt="Your brain is an energy hog, slide 5" loading="lazy"></div>
+      <div class="nav"><button data-d="-1">Previous</button><span>5 slides · 1080×1350</span><button data-d="1">Next</button></div>
+    </div>
+    <div class="txt">
+      <h3>Instagram caption</h3>
+      <pre class="cap">Your brain weighs about 1.4 kg, roughly 2% of you, yet it burns about 20% of your energy at rest. 🧠⚡
+
+Why? 86 billion neurons constantly firing and resetting themselves. And it never really switches off: daydreaming runs on its own network.
+
+Daily tip: water, regular meals, a 10-minute walk. Your brain will thank you.
+
+Follow @neuro.decoded for one brain fact a day.
+Content presented by my AI twin. Sources on the slides.
+
+#neuroscience #brain #brainfacts #science #sciencefacts #learnontiktok #neurosciencefacts #psychology #brainhealth #didyouknow</pre>
+      <button class="copy" data-text="Your brain weighs about 1.4 kg, roughly 2% of you, yet it burns about 20% of your energy at rest. 🧠⚡
+
+Why? 86 billion neurons constantly firing and resetting themselves. And it never really switches off: daydreaming runs on its own network.
+
+Daily tip: water, regular meals, a 10-minute walk. Your brain will thank you.
+
+Follow @neuro.decoded for one brain fact a day.
+Content presented by my AI twin. Sources on the slides.
+
+#neuroscience #brain #brainfacts #science #sciencefacts #learnontiktok #neurosciencefacts #psychology #brainhealth #didyouknow">Copy caption</button>
+      <h3>TikTok script for your AI twin</h3>
+      <p class="hook">Hook: “Your brain is the most expensive thing you own. Literally.”</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>On screen</th><th>Voice</th></tr></thead><tbody><tr><td class="t" data-l="Time">0–3s</td><td data-l="On screen">Hook, close-up on AI twin</td><td data-l="Voice">&quot;Your brain is the most expensive thing you own. Literally.&quot;</td></tr><tr><td class="t" data-l="Time">3–10s</td><td data-l="On screen">On-screen: 2% vs 20% bars</td><td data-l="Voice">&quot;It's only about 2% of your body weight, but it burns around 20% of your energy.&quot;</td></tr><tr><td class="t" data-l="Time">10–22s</td><td data-l="On screen">Neuron animation, pulses on the axon</td><td data-l="Voice">&quot;You have about 86 billion neurons. Every time one fires, it has to reset itself, pumping charged particles back out. Billions of times a second.&quot;</td></tr><tr><td class="t" data-l="Time">22–32s</td><td data-l="On screen">Twin leans in, text: &quot;even at rest&quot;</td><td data-l="Voice">&quot;And it never switches off. When you daydream, a whole network lights up: the default mode network.&quot;</td></tr><tr><td class="t" data-l="Time">32–42s</td><td data-l="On screen">Checklist pops in</td><td data-l="Voice">&quot;So: drink water, don't skip meals when you need to focus, and go walk ten minutes. Follow for a brain fact every day.&quot;</td></tr></tbody></table></div>
+    </div>
+  </div></section><section class="post band" id="post-2">
+  <div class="ph"><span class="num">Post 2</span><h2>Learning rewires your brain</h2></div>
+  <div class="grid">
+    <div class="car-wrap">
+      <div class="car" tabindex="0" aria-label="Slides for post 2"><img src="images/post2-slide1.png" alt="Learning rewires your brain, slide 1" loading="lazy"><img src="images/post2-slide2.png" alt="Learning rewires your brain, slide 2" loading="lazy"><img src="images/post2-slide3.png" alt="Learning rewires your brain, slide 3" loading="lazy"><img src="images/post2-slide4.png" alt="Learning rewires your brain, slide 4" loading="lazy"><img src="images/post2-slide5.png" alt="Learning rewires your brain, slide 5" loading="lazy"><img src="images/post2-slide6.png" alt="Learning rewires your brain, slide 6" loading="lazy"></div>
+      <div class="nav"><button data-d="-1">Previous</button><span>6 slides · 1080×1350</span><button data-d="1">Next</button></div>
+    </div>
+    <div class="txt">
+      <h3>Instagram caption</h3>
+      <pre class="cap">London taxi drivers memorise about 25,000 streets. Brain scans showed their hippocampus, the brain's map-maker, was physically larger. 🚕🧠
+
+Your brain is not fixed. Every time you learn, neurons that fire together wire together.
+
+&quot;Every man can, if he so desires, become the sculptor of his own brain.&quot; Santiago Ramón y Cajal
+
+What will you sculpt today? Tell me in the comments 👇
+Content presented by my AI twin.
+
+#neuroplasticity #neuroscience #learning #brain #studytips #selfimprovement #growthmindset #sciencetok #brainfacts #motivation</pre>
+      <button class="copy" data-text="London taxi drivers memorise about 25,000 streets. Brain scans showed their hippocampus, the brain's map-maker, was physically larger. 🚕🧠
+
+Your brain is not fixed. Every time you learn, neurons that fire together wire together.
+
+&quot;Every man can, if he so desires, become the sculptor of his own brain.&quot; Santiago Ramón y Cajal
+
+What will you sculpt today? Tell me in the comments 👇
+Content presented by my AI twin.
+
+#neuroplasticity #neuroscience #learning #brain #studytips #selfimprovement #growthmindset #sciencetok #brainfacts #motivation">Copy caption</button>
+      <h3>TikTok script for your AI twin</h3>
+      <p class="hook">Hook: “Taxi drivers in London have different brains. Here's why.”</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>On screen</th><th>Voice</th></tr></thead><tbody><tr><td class="t" data-l="Time">0–3s</td><td data-l="On screen">Hook, map flying in behind the twin</td><td data-l="Voice">&quot;Taxi drivers in London have different brains. Here's why.&quot;</td></tr><tr><td class="t" data-l="Time">3–14s</td><td data-l="On screen">Street-map animation, route drawing</td><td data-l="Voice">&quot;To get their licence, they memorise around 25,000 streets. Scientists scanned their brains and found a bigger hippocampus, the part that builds mental maps.&quot;</td></tr><tr><td class="t" data-l="Time">14–24s</td><td data-l="On screen">Two neurons, link thickening</td><td data-l="Voice">&quot;Your brain changes with what you practise. Neurons that fire together wire together.&quot;</td></tr><tr><td class="t" data-l="Time">24–34s</td><td data-l="On screen">Quote card full screen</td><td data-l="Voice">&quot;Ramón y Cajal said it best: every person can become the sculptor of their own brain.&quot;</td></tr><tr><td class="t" data-l="Time">34–42s</td><td data-l="On screen">Twin to camera</td><td data-l="Voice">&quot;Fifteen minutes a day, spaced out, then sleep on it. Follow for tomorrow's brain fact.&quot;</td></tr></tbody></table></div>
+    </div>
+  </div></section><section class="post band" id="post-3">
+  <div class="ph"><span class="num">Post 3</span><h2>Sleep cleans your brain</h2></div>
+  <div class="grid">
+    <div class="car-wrap">
+      <div class="car" tabindex="0" aria-label="Slides for post 3"><img src="images/post3-slide1.png" alt="Sleep cleans your brain, slide 1" loading="lazy"><img src="images/post3-slide2.png" alt="Sleep cleans your brain, slide 2" loading="lazy"><img src="images/post3-slide3.png" alt="Sleep cleans your brain, slide 3" loading="lazy"><img src="images/post3-slide4.png" alt="Sleep cleans your brain, slide 4" loading="lazy"><img src="images/post3-slide5.png" alt="Sleep cleans your brain, slide 5" loading="lazy"></div>
+      <div class="nav"><button data-d="-1">Previous</button><span>5 slides · 1080×1350</span><button data-d="1">Next</button></div>
+    </div>
+    <div class="txt">
+      <h3>Instagram caption</h3>
+      <pre class="cap">Pulling an all-nighter? Your brain's cleaning crew can't do its job. 🌙🧹
+
+During sleep, the space between brain cells widens and fluid flushes out waste, including beta-amyloid, linked to Alzheimer's. Meanwhile your brain files the day into long-term memory.
+
+Daily tip: 7 to 9 hours, same bedtime, screens away before bed.
+
+Tag the friend who sleeps 4 hours a night 😴
+Content presented by my AI twin. Sources on the slides.
+
+#sleep #neuroscience #brainhealth #sleeptips #glymphatic #science #health #wellness #brainfacts #didyouknow</pre>
+      <button class="copy" data-text="Pulling an all-nighter? Your brain's cleaning crew can't do its job. 🌙🧹
+
+During sleep, the space between brain cells widens and fluid flushes out waste, including beta-amyloid, linked to Alzheimer's. Meanwhile your brain files the day into long-term memory.
+
+Daily tip: 7 to 9 hours, same bedtime, screens away before bed.
+
+Tag the friend who sleeps 4 hours a night 😴
+Content presented by my AI twin. Sources on the slides.
+
+#sleep #neuroscience #brainhealth #sleeptips #glymphatic #science #health #wellness #brainfacts #didyouknow">Copy caption</button>
+      <h3>TikTok script for your AI twin</h3>
+      <p class="hook">Hook: “Every night, your brain gets power-washed.”</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>On screen</th><th>Voice</th></tr></thead><tbody><tr><td class="t" data-l="Time">0–3s</td><td data-l="On screen">Hook, lights dim behind the twin</td><td data-l="Voice">&quot;Every night, your brain gets power-washed.&quot;</td></tr><tr><td class="t" data-l="Time">3–15s</td><td data-l="On screen">Brain animation, fluid waves</td><td data-l="Voice">&quot;In sleeping mice, the space between brain cells widened by about 60%, so fluid could flush out waste. It's called the glymphatic system.&quot;</td></tr><tr><td class="t" data-l="Time">15–25s</td><td data-l="On screen">Text: beta-amyloid</td><td data-l="Voice">&quot;That waste includes beta-amyloid, a protein that builds up in Alzheimer's.&quot;</td></tr><tr><td class="t" data-l="Time">25–33s</td><td data-l="On screen">Memory icons sliding into a box</td><td data-l="Voice">&quot;And while it cleans, your brain replays your day and stores it as memory.&quot;</td></tr><tr><td class="t" data-l="Time">33–42s</td><td data-l="On screen">Checklist</td><td data-l="Voice">&quot;Seven to nine hours, same bedtime, screens away. Follow for more.&quot;</td></tr></tbody></table></div>
+    </div>
+  </div></section><section class="post band" id="post-4">
+  <div class="ph"><span class="num">Post 4</span><h2>Dopamine is about wanting</h2></div>
+  <div class="grid">
+    <div class="car-wrap">
+      <div class="car" tabindex="0" aria-label="Slides for post 4"><img src="images/post4-slide1.png" alt="Dopamine is about wanting, slide 1" loading="lazy"><img src="images/post4-slide2.png" alt="Dopamine is about wanting, slide 2" loading="lazy"><img src="images/post4-slide3.png" alt="Dopamine is about wanting, slide 3" loading="lazy"><img src="images/post4-slide4.png" alt="Dopamine is about wanting, slide 4" loading="lazy"><img src="images/post4-slide5.png" alt="Dopamine is about wanting, slide 5" loading="lazy"></div>
+      <div class="nav"><button data-d="-1">Previous</button><span>5 slides · 1080×1350</span><button data-d="1">Next</button></div>
+    </div>
+    <div class="txt">
+      <h3>Instagram caption</h3>
+      <pre class="cap">Dopamine is often called the pleasure molecule. It's closer to the &quot;I want more&quot; molecule. 📱🧠
+
+Dopamine neurons fire most when something is better than you expected. That's why unpredictable rewards, like notifications, are so hard to resist.
+
+Daily tip: break your goal into tiny wins, tick them off, and silence your notifications for a day.
+
+Would you try a no-notification day? Yes or no 👇
+Content presented by my AI twin. Sources on the slides.
+
+#dopamine #neuroscience #motivation #productivity #psychology #brain #screentime #habits #sciencetok #brainfacts</pre>
+      <button class="copy" data-text="Dopamine is often called the pleasure molecule. It's closer to the &quot;I want more&quot; molecule. 📱🧠
+
+Dopamine neurons fire most when something is better than you expected. That's why unpredictable rewards, like notifications, are so hard to resist.
+
+Daily tip: break your goal into tiny wins, tick them off, and silence your notifications for a day.
+
+Would you try a no-notification day? Yes or no 👇
+Content presented by my AI twin. Sources on the slides.
+
+#dopamine #neuroscience #motivation #productivity #psychology #brain #screentime #habits #sciencetok #brainfacts">Copy caption</button>
+      <h3>TikTok script for your AI twin</h3>
+      <p class="hook">Hook: “Dopamine is NOT the pleasure chemical.”</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>On screen</th><th>Voice</th></tr></thead><tbody><tr><td class="t" data-l="Time">0–3s</td><td data-l="On screen">Hook, twin shakes head</td><td data-l="Voice">&quot;Dopamine is not the pleasure chemical.&quot;</td></tr><tr><td class="t" data-l="Time">3–15s</td><td data-l="On screen">Spike graph, three panels</td><td data-l="Voice">&quot;Dopamine neurons fire most when a reward is better than you expected. If you saw it coming, they barely react. If it doesn't come, they drop.&quot;</td></tr><tr><td class="t" data-l="Time">15–27s</td><td data-l="On screen">Phone with notification badge</td><td data-l="Voice">&quot;That's why your phone hooks you. Each refresh might bring something, or nothing. Unpredictable rewards keep dopamine firing.&quot;</td></tr><tr><td class="t" data-l="Time">27–40s</td><td data-l="On screen">Checklist ticking</td><td data-l="Voice">&quot;Use it instead: split your goals into tiny wins and tick them off. And try one day with notifications off. Follow for more.&quot;</td></tr></tbody></table></div>
+    </div>
+  </div></section>
+
+<footer class="band"><div class="wrap">Follower counts on the profile mock are placeholders. Handles must be checked for availability on each app.</div></footer>
+
+<script>{
+document.querySelectorAll('.car-wrap').forEach(w=>{
+  const car=w.querySelector('.car');
+  const go=d=>car.scrollBy({left:d*car.clientWidth,behavior:'smooth'});
+  w.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.d)));
+  car.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+});
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.text);b.textContent='Copied'}catch(e){b.textContent='Select the text above to copy'}
+  setTimeout(()=>b.textContent='Copy caption',2000);
+}));
+}</script>
