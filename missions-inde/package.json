@@ -1,0 +1,21 @@
+{
+  "name": "missions-inde",
+  "version": "1.0.0",
+  "description": "Plateforme qui centralise et classe les missions accessibles aux auto-entrepreneurs en France.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "collect": "node --disable-warning=ExperimentalWarning scripts/collect.js",
+    "check-links": "node --disable-warning=ExperimentalWarning scripts/check-links.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "*"
+  },
+  "license": "MIT"
+}
