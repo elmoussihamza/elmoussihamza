@@ -95,12 +95,20 @@ export async function classifyWithLlm(offer) {
     return null;
   }
 
-  // Vérification mot pour mot de chaque citation.
+  return verifyLlmAnswer(parsed, text, meta);
+}
+
+/**
+ * Garde-fou : ne conserve que les citations présentes MOT POUR MOT dans l'annonce
+ * et rétrograde la décision si aucune citation vérifiée ne la justifie.
+ * Fonction pure (testée unitairement).
+ */
+export function verifyLlmAnswer(parsed, text, meta = '') {
   const haystack = norm(`${text}\n${meta}`);
   const verified = (parsed.quotes || []).filter((q) => q.text && norm(q.text).length >= 8 && haystack.includes(norm(q.text)));
 
-  let category = parsed.category;
-  let justification = parsed.justification;
+  let category = ['compatible', 'verify', 'excluded'].includes(parsed.category) ? parsed.category : 'verify';
+  let justification = String(parsed.justification || '');
   if (category === 'compatible' && !verified.some((q) => q.polarity === 'positive' && matchesAny(EXPLICIT_PATTERNS, q.text))) {
     category = 'verify';
     justification += ' (Rétrogradé en « à vérifier » : aucune citation vérifiée ne mentionne explicitement un statut indépendant.)';

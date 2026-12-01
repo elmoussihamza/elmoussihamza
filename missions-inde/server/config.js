@@ -36,7 +36,7 @@ const bool = (v, def) => (v === undefined || v === '' ? def : ['1', 'true', 'yes
 export const config = {
   port: int(env.PORT, 3000),
   isProduction: env.NODE_ENV === 'production',
-  databasePath: path.resolve(ROOT_DIR, env.DATABASE_PATH || './data/missions.db'),
+  databasePath: env.DATABASE_PATH === ':memory:' ? ':memory:' : path.resolve(ROOT_DIR, env.DATABASE_PATH || './data/missions.db'),
   franceTravail: {
     clientId: env.FRANCE_TRAVAIL_CLIENT_ID || '',
     clientSecret: env.FRANCE_TRAVAIL_CLIENT_SECRET || '',

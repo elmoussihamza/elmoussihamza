@@ -14,7 +14,7 @@ export function htmlToText(html) {
     .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, ' ')
     .replace(/<\s*br\s*\/?>/gi, '\n')
     .replace(/<\s*li[^>]*>/gi, '\n• ')
-    .replace(/<\s*\/\s*(p|div|h[1-6]|li|ul|ol|tr|section|article)\s*>/gi, '\n')
+    .replace(/<\s*\/\s*(p|div|h[1-6]|ul|ol|tr|section|article)\s*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))

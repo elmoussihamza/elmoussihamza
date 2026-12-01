@@ -101,7 +101,7 @@ function mapOffer(o) {
     romeCode: o.romeCode || null,
     sectorHint: [o.appellationlibelle, o.romeLibelle, o.secteurActiviteLibelle].filter(Boolean).join(' '),
     metaSignals: meta,
-    rawMeta: { typeContrat: o.typeContrat, natureContrat: o.natureContrat, experience: o.experienceLibelle, secteur: o.secteurActiviteLibelle, rome: o.romeLibelle, partenaires: (o.origineOffre?.partenaires || []).map((p) => p.nom) },
+    rawMeta: { romeCode: o.romeCode, typeContrat: o.typeContrat, natureContrat: o.natureContrat, experience: o.experienceLibelle, secteur: o.secteurActiviteLibelle, rome: o.romeLibelle, partenaires: (o.origineOffre?.partenaires || []).map((p) => p.nom) },
   };
 }
 
